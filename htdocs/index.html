@@ -62,7 +62,9 @@ function theme_css(theme) {
 	opacity: 1; }
 
 .topLink { font-size: 20px; }
-h2 { text-align: center; }
+h2 { color: #${cols[16]};text-align: center; }
+h1 { color: #${cols[16]};text-align: center; }
+
 
 .btmBtnBar {
 	text-align: center;
@@ -260,8 +262,6 @@ td {
 `};
 
 
-console.clear();
-
 var gbl = {
 	server: null,
 	apikey: null,
@@ -287,6 +287,8 @@ var gbl = {
 
 var ctx = { }; // will store the context of what the user is up to
 
+document.querySelector("style").innerText = theme_css("light");
+console.clear();
 
 //=============================================================================================
 // Some system constants
@@ -359,6 +361,8 @@ const blockedMeta = {
 		{ name: "kind", list: false, delete: false, need_refresh: true },
 	"CATALOG":
 		{ name: "catalog", list: false, delete: false, need_refresh: true },
+	"SOA-EDIT":
+		{ name: "soa_edit", list: false, delete: true },
 	"SOA-EDIT-API":
 		{ name: "soa_edit_api", list: false, delete: true },
 	"NSEC3PARAM":
@@ -2768,20 +2772,7 @@ function topLine()
 
 function loadCookies()
 {
-	let ckobj = {}
-	let cookies = document.cookie.split(";");
-	for(let i in cookies) {
-		ck = cookies[i];
-		while (ck.charAt(0) == ' ') ck = ck.substring(1);
-
-		if ((idx = ck.indexOf("=")) >= 0) {
-			let itm = ck.substr(0,idx);
-			if (itm in pdnsCookies) {
-				try { ckobj[itm] = atob(ck.substr(idx+1)); } catch(e) {}
-				}
-			}
-		}
-
+	let ckobj = window.localStorage;
 	let f = document.loginForm;
 	if ("pdns_server" in ckobj) f.server.value = ckobj["pdns_server"];
 	if ("pdns_with_https" in ckobj) f.with_https.checked = (ckobj["pdns_with_https"] == "true");
@@ -2871,11 +2862,7 @@ function initialLogin()
 	d.setTime(d.getTime() + milliDays);
 	let expires = "; samesite=strict; expires="+ d.toUTCString();
 
-	for(let i in pdnsCookies)
-		document.cookie = i + "= ; samesite=strict; expires = Thu, 01 Jan 1970 00:00:00 GMT"
-
-	for(let i in pdnsCookies)
-		document.cookie = i + "=" + btoa(gbl[i]) + expires;
+	for(let i in pdnsCookies) window.localStorage[i] = gbl[i];
 
 	zoneList();
 
@@ -2984,8 +2971,8 @@ function keyEsc(e) {
 	<form action="/" onSubmit="return initialLogin()" name=loginForm>
 		<tr><td class=formPrompt>Server :</td><td><input autofocus title="PowerDNS RestAPI, can include optional :[port] and sub-directory" name=server size=40 value=""></td></tr>
 		<tr><td class=formPrompt>API-Key :</td><td><input autocomplete="current-password" type=password size=40 name=apikey value=""></td></tr>
-		<tr><td align=right>HTTPS (SSL/TLS) :</td><td><input title="Connect to API over HTTPS, not HTTP" type=checkbox name=with_https></td></tr>
-		<tr><td align=right>Fast Zone List :</td><td><input title="Fast load long zone lists by excluding some information" type=checkbox name=fast_zone_list></td></tr>
+		<tr><td class=formPrompt>HTTPS (SSL/TLS) :</td><td><input title="Connect to API over HTTPS, not HTTP" type=checkbox name=with_https></td></tr>
+		<tr><td class=formPrompt>Fast Zone List :</td><td><input title="Fast load long zone lists by excluding some information" type=checkbox name=fast_zone_list></td></tr>
 		<tr><td class=formPrompt>Theme :</td>
 			<td><select onChange="changeTheme(this.value);" name="theme">
 				<option value="blue">Blue
